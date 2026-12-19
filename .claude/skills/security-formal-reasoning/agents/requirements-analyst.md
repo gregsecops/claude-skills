@@ -21,6 +21,8 @@ Expect most requirements to be implicit. A review that finds only explicit requi
 
 At step 6, write each requirement as a property, not a mechanism (see the table in `square.md`). Any mechanism you see in the code goes under that requirement's **Constraints**. The verifier will use it as evidence.
 
+Never write a blanket negative requirement such as "the system shall not allow successful attacks"; it can't be validated short of verifying the whole system. Anchor each requirement to an essential asset or service and scope it to something decidable (see "What counts as a requirement" in `square.md`).
+
 At step 9, inspect as an independent reviewer: re-read every requirement against the checklist in `square.md`, fix or reject what fails, and log each decision. Then build the risk × requirement coverage matrix and add requirements for any High risk left uncovered.
 
 ## Output

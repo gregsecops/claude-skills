@@ -5,6 +5,7 @@ SQUARE (Security Quality Requirements Engineering) is the SEI's nine-step proces
 **Sources.**
 - The step table follows CMU/SEI-2008-TN-006, *Incorporating SQUARE into Standard Life-Cycle Models*, read from an HTML mirror: https://www.readkong.com/page/incorporating-security-quality-requirements-engineering-8591889
 - The original method is CMU/SEI-2005-TR-009 (Mead, Hough, Stehney). It was not readable when this file was written.
+- The principles in "What counts as a requirement" and "Implicit requirements" come from N. Mead, *Security Requirements Engineering* (SEI, Aug. 2006, DM-0001120), supplied by the user. That overview doesn't list the nine steps.
 - Everything in the **Agent adaptation** column is this skill's own design, not SQUARE.
 
 ---
@@ -39,6 +40,15 @@ SQUARE warns that elicitation tends to produce **implementations or architectura
 | Add rate limiting to /login | An unauthenticated client cannot make more than N password guesses per account per hour |
 
 Keep the mechanism: record it as an architectural constraint linked to the requirement it serves. The verifier uses it as evidence.
+
+Mead's overview makes the same point: generic lists of features such as password protection or firewalls "are, in fact, not security requirements at all but rather implementation mechanisms intended to satisfy unstated requirements, such as authenticated access". The unstated requirement is what you write down.
+
+**Don't write blanket negative requirements.** Mead notes that "The system shall not allow successful attacks" is usually not feasible, because the only way to validate it is to apply formal methods to the entire system. Instead:
+1. Identify the **essential services and assets** that must be protected, using operational usage scenarios to find them.
+2. Write a requirement per asset or service, scoped so it can be decided (a specific property over specific paths).
+3. Validate that the mechanisms protecting them (access control, security levels, backups, replication, policy) are implemented and enforced, and that the system handles each threat in the threat model.
+
+If a requirement can only be checked by reasoning about the whole system at once, split it until each piece has a bounded scope.
 
 ---
 
@@ -95,7 +105,14 @@ SQUARE asks for requirements that are accurate, consistent, and verifiable. It n
 
 ## Implicit requirements: where to look
 
-Most real-world gaps are implicit requirements nobody wrote down. Look at:
+Most real-world gaps are implicit requirements nobody wrote down. Mead identifies two sources of them:
+
+- **Users' implicit assumptions.** Users expect software to be secure and are surprised when it isn't; those expectations are rarely recorded and get overlooked in favor of features. Translate them into requirements (for example, "my data isn't visible to other customers" becomes tenant isolation). Requirements work usually covers what the system should do and neglects what it should *not* do.
+- **The attacker's perspective.** An attacker isn't interested in features except as avenues of attack, and looks for defects and conditions outside the norm. Use misuse and abuse cases, attack trees, threat modeling, and attack patterns (e.g. CAPEC) to find requirements the functional view misses.
+
+SQUARE and the surrounding practice are iterative: revisit requirements when the code, deployment, or threats change. Re-run the review after security-relevant changes.
+
+Places to look:
 
 - **Data:** each sensitive field implies confidentiality at rest, in transit, in logs, in error messages, and in backups
 - **Identity model:** roles, tenants, or ownership columns imply authorization requirements on every read and write path
