@@ -9,6 +9,7 @@ The principles come from industrial practice (Cook, *Formal Reasoning About the 
 - **No false findings.** Tools and reviewers that report infeasible bugs get ignored. A `REFUTED` verdict needs a feasible counterexample, reachable from a real entry point.
 - **Fixes, not findings.** A refutation is only finished when it states what condition a fix must establish.
 - **Continuous.** Leave machine-checkable artifacts in `proofs/` with the exact command to re-run them, so the proof can be repeated on every change.
+- **Say what was proved.** `PROVED` is reserved for results from a qualifying prover (§4.1). Scripts and queries that merely fail to find a violation support an `ARGUED` verdict but don't make it `PROVED`.
 
 ---
 
@@ -74,12 +75,45 @@ For tool-backed reasoning, save the model, query, or harness to `proofs/SR-###.<
 
 | Verdict | Meaning | Minimum evidence |
 |---|---|---|
-| `PROVED` | Machine-checked within stated assumptions | Artifact in `proofs/`, a reproducible command, the tool's output, and a statement that the model matches the code (cite where) |
-| `ARGUED` | Rigorous manual proof, not machine-checked | Full obligation list with a citation for each, coverage statement, listed assumptions. Must survive the self-refutation pass (§5) |
+| `PROVED` | A qualifying prover (§4.1) established the property of a model, and the model is tied to the code | All of the §4.2 checklist |
+| `ARGUED` | Rigorous proof by reasoning, possibly with tool support, but no qualifying prover | Full obligation list with a citation for each, coverage statement, listed assumptions, a `Tool support:` line (what scripts, queries, or tests were used and what they do and do not establish). Must survive the self-refutation pass (§5) |
 | `REFUTED` | Requirement is violated | Concrete counterexample (§6), shown feasible, plus a remediation ticket |
 | `UNKNOWN` | Could not decide | What blocks a decision (missing code, dynamic dispatch, external service, tool timeout), plus a ticket of type `investigate` |
 
-Never upgrade `ARGUED` to `PROVED` without a machine-checked artifact. Never report `REFUTED` on a path you haven't shown to be reachable.
+Never report `PROVED` unless every item in §4.2 holds. When in doubt, report `ARGUED`. Never report `REFUTED` on a path you haven't shown to be reachable.
+
+### 4.1 What counts as a qualifying prover
+
+A qualifying prover is a tool whose "no violation" answer is a **guarantee over the whole model**, not a failure to find a counterexample.
+
+| Qualifies | Why |
+|---|---|
+| SMT/SAT solver returning `unsat` on `assumptions ∧ ¬property` (Z3, cvc5, etc.) | Decision procedure; `unsat` covers all inputs in the encoded theory |
+| Model checker that exhausts the state space (TLC, Alloy within a scope proven sufficient, P, NuSMV) | Exhaustive over the model's states |
+| Bounded model checker **with its completeness conditions discharged** (CBMC/Kani with unwinding assertions passing, loop and recursion bounds proven, not guessed) | Bound is shown to cover all executions |
+| Deductive verifier or proof assistant that checked the proof (Dafny, Why3, Prusti, Nagini, Coq, Lean, Isabelle) | Mechanically checked proof |
+
+| Does **not** qualify (verdict stays `ARGUED`) | Why |
+|---|---|
+| AST walks, grep sweeps, import graphs, call-site enumerations | Show where something occurs, not that a property holds on every path |
+| Unit tests, property tests, fuzzing, brute-force over sampled inputs | Sampling; absence of a failure proves nothing |
+| CodeQL, Semgrep, linters, type checkers | Report findings; "no alerts" is not a proof, because they are unsound by design. Valid as `Tool support` |
+| A script that re-implements the check in plain code and prints OK | Same reasoning as the code under review, so it can share its blind spots |
+| Bounded checks whose bound is a guess | Violations beyond the bound are invisible |
+
+Enumeration scripts and static queries are still worth running. They make an `ARGUED` verdict's coverage claim checkable. They just can't carry a `PROVED`.
+
+### 4.2 `PROVED` checklist (all required)
+
+1. **Qualifying prover** from §4.1, with tool name and exact version recorded.
+2. **Artifact** in `proofs/` (model, SMT-LIB, spec, or annotated source) and the **exact command** that re-runs it, plus the raw output. The result must read as a proof (`unsat`, `No error has been found`, `Verified`, unwinding assertions passed), not just exit code 0.
+3. **Positive control:** a deliberately broken variant of the model (the counterexample from a known flaw, or a one-line mutation that violates the property) that the same tool run **rejects**. This shows the encoding isn't vacuous and the tool can see the violation. Save it as `proofs/SR-###.mutant.*` with its output.
+4. **Model fidelity:** every element of the model is traced to `path:line` in the code, and fidelity is registered as an assumption (`A-###`, rated realistic / questionable / unrealistic). A hand-translated model proves the property **of the model**; say so in the verdict: `PROVED (of model proofs/SR-###.ext)`. If any model element is not traced to code, the verdict is `ARGUED`.
+5. **Scope:** the model covers every entry point in the requirement's coverage statement. Anything out of the model is listed as out of scope in the verdict.
+6. **Assumptions:** every assumption the encoding makes is an `A-###` entry, with none left in prose.
+7. **Self-refutation pass** (§5) completed, with the result recorded.
+
+If the tool you need isn't installed, the verdict is capped at `ARGUED`. Name the tool that would upgrade it in the report, and don't install anything without the user's approval.
 
 ---
 

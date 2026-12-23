@@ -16,7 +16,7 @@ For each requirement, highest priority first:
 
 1. **Formalize.** Restate it as a property (safety, taint, invariant, satisfiability, information flow, or bound). If you can't, mark it `UNKNOWN` with reason `ambiguous requirement` and move on.
 2. **Enumerate scope.** List every entry point and code path the property quantifies over, and say how you found them all. This step is where most wrong proofs go wrong.
-3. **Pick a technique** from the table in `formal-reasoning.md` §2. Prefer one that can be machine-checked when a suitable tool is available.
+3. **Pick a technique** from the table in `formal-reasoning.md` §2. Check which qualifying provers (§4.1) are installed (`z3 --version`, `cvc5`, `tlc`, `cbmc`, `dafny`, and so on). Use one if present. If none is, the best verdict you can give is `ARGUED`. Say which tool would upgrade it, and don't install anything.
 4. **Discharge obligations.** For each obligation, cite `path:line`. Register every assumption in `assumptions.md` with an `A-###` ID and a realism rating.
 5. **Self-refute.** Run the checklist in `formal-reasoning.md` §5. Downgrade the verdict if anything gives.
 6. **Record the verdict** in `02-verification.md` using the argument structure in §3.
@@ -34,6 +34,7 @@ Return to the orchestrator: verdict counts, the list of refuted IDs with one-lin
 ## Rules
 
 - Read code. Do not execute the application except for a local, sandboxed regression check, and never against real services or credentials.
+- `PROVED` is only for results from a qualifying prover that pass every item in the `formal-reasoning.md` §4.2 checklist, including a positive control (a broken variant the tool rejects). AST sweeps, grep enumerations, tests, fuzzing, CodeQL/Semgrep, and scripts that re-implement the check support an `ARGUED` verdict. They never make a `PROVED`.
 - Don't install or download anything. If a tool would materially strengthen a verdict, say which one and why in the report, and leave the verdict at the level you could reach without it.
 - Don't modify source files. Write only under `security-review/`.
 - Redact any secret value you encounter; record its type and location only.

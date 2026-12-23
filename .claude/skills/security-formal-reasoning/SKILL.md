@@ -68,12 +68,13 @@ It writes `security-review/01-requirements.md`.
 
 Spawn a second `general-purpose` agent whose prompt is the full contents of [agents/formal-verifier.md](agents/formal-verifier.md), followed by the scope, depth, and paths to the profile and requirements.
 
-It writes `security-review/02-verification.md`, plus one ticket per non-`PROVED` requirement under `security-review/tickets/`.
+It writes `security-review/02-verification.md`, plus one ticket per `REFUTED` or `UNKNOWN` requirement under `security-review/tickets/`.
 
 For large scopes, you may split requirements into batches and run several verifier agents in parallel, one batch each, then merge their reports.
 
 **Gate:** reject and send back if:
 - any verdict lacks evidence at the level its verdict requires (see [references/formal-reasoning.md](references/formal-reasoning.md))
+- any `PROVED` verdict fails the §4.2 checklist: no qualifying prover and version, no re-run command and raw output, no positive-control mutant that the tool rejects, or no traced model fidelity. Open the artifact and check it yourself. A script that only walks the AST, greps, or re-implements the check in code is `ARGUED`, so downgrade the verdict
 - any `REFUTED` verdict lacks a concrete counterexample trace
 - any ticket is missing a field required by [references/remediation-ticket.md](references/remediation-ticket.md)
 - assumptions are hidden in prose instead of listed with `A-###` IDs
