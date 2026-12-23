@@ -16,7 +16,7 @@ For each requirement, highest priority first:
 
 1. **Formalize.** Restate it as a property (safety, taint, invariant, satisfiability, information flow, or bound). If you can't, mark it `UNKNOWN` with reason `ambiguous requirement` and move on.
 2. **Enumerate scope.** List every entry point and code path the property quantifies over, and say how you found them all. This step is where most wrong proofs go wrong.
-3. **Pick a technique** from the table in `formal-reasoning.md` §2. Check which qualifying provers (§4.1) are installed (`z3 --version`, `cvc5`, `tlc`, `cbmc`, `dafny`, and so on). Use one if present. If none is, the best verdict you can give is `ARGUED`. Say which tool would upgrade it, and don't install anything.
+3. **Pick a technique** from the table in `formal-reasoning.md` §2. Check which qualifying provers (§4.1) are installed (`z3 --version`, `cvc5`, `tlc`, `cbmc`, `dafny`, and so on). Use one if present. For any requirement whose deciding logic is a guard (authorization check, flag or environment gate, config or input validator), encode it with `tools/z3_guards.py` following `references/z3-encoding.md`, and make this your default technique when Z3 is available. If no qualifying prover is available, the best verdict you can give is `ARGUED`. Say which tool would upgrade it, and don't install anything.
 4. **Discharge obligations.** For each obligation, cite `path:line`. Register every assumption in `assumptions.md` with an `A-###` ID and a realism rating.
 5. **Self-refute.** Run the checklist in `formal-reasoning.md` §5. Downgrade the verdict if anything gives.
 6. **Record the verdict** in `02-verification.md` using the argument structure in §3.

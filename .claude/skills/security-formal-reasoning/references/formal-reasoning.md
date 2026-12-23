@@ -32,7 +32,7 @@ Write the formal statement into `02-verification.md` next to the original requir
 
 ## 2. Pick a technique
 
-Use the cheapest technique that can decide the property. Tool-backed techniques are only used at `deep` depth, or when the tool is already installed.
+Use the cheapest technique that can decide the property. Tool-backed techniques are only used at `deep` depth, or when the tool is already installed. For guard-shaped requirements, see [z3-encoding.md](z3-encoding.md) and `tools/z3_guards.py`.
 
 | Property class | Manual technique | Tool-backed (if available) |
 |---|---|---|

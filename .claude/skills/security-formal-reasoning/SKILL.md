@@ -92,6 +92,10 @@ Do not fix anything in this skill. Remediation is a separate agent's job, driven
 
 ---
 
+## Bundled tools
+
+`tools/z3_guards.py` extracts guard code from the target's source and proves properties of it with Z3, with automatic mutation controls (see [references/z3-encoding.md](references/z3-encoding.md)). `tools/selftest_z3_guards.py` checks the helper itself. It needs `z3-solver`; ask the user before installing it, and install it outside the target repo.
+
 ## Output layout
 
 ```
