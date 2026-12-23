@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import z3_guards as G  # noqa: E402
 
 ADMIN = '''
-def require_admin(token, admin_token):
+def require_operator(token, admin_token):
     """doc"""
     if not admin_token:
         raise HTTPException(404)

@@ -1,6 +1,6 @@
 # Encoding requirements in Z3
 
-How to turn a requirement into an SMT proof that meets the `PROVED` checklist in [formal-reasoning.md](formal-reasoning.md) §4.2. The helper is [../tools/z3_guards.py](../tools/z3_guards.py).
+How to turn a requirement into an SMT proof that meets the `PROVED` checklist in [formal-reasoning.md](formal-reasoning.md) §4.2. The helper is [../tools/z3_guards.py](../tools/z3_guards.py). It proves a guard's logic; to show the guard is wired to every path to the protected operation, generate the entry-point model first ([model-generation.md](model-generation.md)).
 
 ## 1. Which requirements fit
 
